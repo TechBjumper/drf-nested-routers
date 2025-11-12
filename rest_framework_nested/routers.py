@@ -125,6 +125,12 @@ class NestedMixin:
         if IDENTIFIER_REGEX.match(value) is None:
             raise ValueError(f"lookup argument '{value}' needs to be valid python identifier")
 
+    def register(self, prefix, viewset, basename=None):
+        super().register(prefix, viewset, basename)
+        # Save nested routers in parent
+        parent_nested_routers = getattr(self.parent_router, "nested_routers", [])
+        setattr(self.parent_router, "nested_routers", [*parent_nested_routers, self])
+
 
 class NestedSimpleRouter(NestedMixin, SimpleRouter):  # type: ignore[misc]
     """ Create a NestedSimpleRouter nested within `parent_router`
