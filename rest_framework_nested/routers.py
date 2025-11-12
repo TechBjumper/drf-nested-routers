@@ -29,9 +29,9 @@ from __future__ import annotations
 
 import sys
 import re
-from typing import Any
+from typing import Any, Iterable
 
-from rest_framework.routers import DefaultRouter, SimpleRouter
+from rest_framework.routers import DefaultRouter, SimpleRouter, BaseRouter
 
 if sys.version_info[0] < 3:
     IDENTIFIER_REGEX = re.compile(r"^[^\d\W]\w*$")
@@ -130,6 +130,15 @@ class NestedMixin:
         # Save nested routers in parent
         parent_nested_routers = getattr(self.parent_router, "nested_routers", [])
         setattr(self.parent_router, "nested_routers", [*parent_nested_routers, self])
+
+    @staticmethod
+    def flatten_routers(routers: Iterable[BaseRouter]):
+        result = []
+        for router in routers:
+            result.append(router)
+            if nested := getattr(router, "nested_routers", None):
+                result.extend(NestedMixin.flatten_routers(nested))
+        return result
 
 
 class NestedSimpleRouter(NestedMixin, SimpleRouter):  # type: ignore[misc]
